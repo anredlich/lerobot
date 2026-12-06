@@ -648,6 +648,13 @@ class TrossenAIStationaryRobotConfig(ManipulatorRobotConfig):
     # "opencv" is a fallback option that uses OpenCV to access the cameras.
     camera_interface: str = "intel_realsense"
 
+    # Optional reversible camera serial overrides, as a single mapping of
+    # camera name -> serial number. Any camera NOT in the mapping keeps its
+    # default serial; an empty mapping (the default, or omitting the arg) =
+    # full legacy behavior.
+    #   --robot.camera_overrides='{"cam_high": 262122273415}'
+    camera_overrides: dict[str, int] = field(default_factory=dict)
+
     leader_arms: dict[str, MotorsBusConfig] = field(init=False)  # Initialized later
 
     follower_arms: dict[str, MotorsBusConfig] = field(init=False)  # Initialized later
@@ -744,6 +751,19 @@ class TrossenAIStationaryRobotConfig(ManipulatorRobotConfig):
                 ),
             }
 
+            for name, serial in self.camera_overrides.items():
+                if name not in self.cameras:
+                    raise ValueError(
+                        f"camera_overrides key {name!r} is not a known camera. "
+                        f"Available: {list(self.cameras)}"
+                    )
+                self.cameras[name] = IntelRealSenseCameraConfig(
+                    serial_number=serial,
+                    fps=30,
+                    width=640,
+                    height=480,
+                )
+                
         else:
             raise ValueError(
                 f"Unknown camera interface: {self.camera_interface}. Supported values are 'opencv' and 'intel_realsense'."

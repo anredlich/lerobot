@@ -238,6 +238,7 @@ def teleoperate(robot: Robot, cfg: TeleoperateControlConfig):
         fps=cfg.fps,
         teleoperate=True,
         display_cameras=cfg.display_cameras,
+        crop_cameras=cfg.visualize_crop_cameras,
     )
     listener.stop()
 

@@ -218,6 +218,7 @@ def control_loop(
     control_time_s=None,
     teleoperate=False,
     display_cameras=False,
+    crop_cameras=None,
     dataset: LeRobotDataset | None = None,
     events=None,
     policy: PreTrainedPolicy = None,
@@ -270,9 +271,22 @@ def control_loop(
 
         #save_dir = "/home/trossen-ai/lerobot/lerobot/scripts/saved_images"
         if display_cameras and not is_headless():
+            # image_keys = [key for key in observation if "image" in key]
+            # for key in image_keys:
+            #     cv2.imshow(key, cv2.cvtColor(observation[key].numpy(), cv2.COLOR_RGB2BGR))
             image_keys = [key for key in observation if "image" in key]
             for key in image_keys:
-                cv2.imshow(key, cv2.cvtColor(observation[key].numpy(), cv2.COLOR_RGB2BGR))
+                disp_img = observation[key].numpy()
+                if crop_cameras:
+                    cam_short = key.replace("observation.images.", "")
+                    for pattern, crop_size in crop_cameras.items():
+                        if pattern in cam_short:
+                            h, w = disp_img.shape[:2]
+                            y0 = (h - crop_size) // 2
+                            x0 = (w - crop_size) // 2
+                            disp_img = disp_img[y0:y0 + crop_size, x0:x0 + crop_size]
+                            break
+                cv2.imshow(key, cv2.cvtColor(disp_img, cv2.COLOR_RGB2BGR))            
                 #save images
                 #success = cv2.imwrite(f"{save_dir}/{key}.jpg", cv2.cvtColor(observation[key].numpy(), cv2.COLOR_RGB2BGR))
                 #print(f"Saved {key}: {success}")

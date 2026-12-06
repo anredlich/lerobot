@@ -44,6 +44,13 @@ class TeleoperateControlConfig(ControlConfig):
     # Display all cameras on screen
     display_cameras: bool = True
 
+    teleop_time_s: float | None = None
+    # Display all cameras on screen
+    display_cameras: bool = True
+    # Visualize the center-cropped region policies actually see (DISPLAY ONLY; recording is full-res, untouched).
+    # Maps a camera-name substring -> square crop size in px, e.g. {"cam_high": 480, "wrist": 360}.
+    # None (default) disables crop visualization. First matching pattern wins (matches openpi semantics).
+    visualize_crop_cameras: dict[str, int] | None = None
 
 @ControlConfig.register_subclass("record")
 @dataclass
